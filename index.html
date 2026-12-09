@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#c9d7df">
+  <title>my one and only lil tree</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --mist-blue: #778d9b;
+      --soft-white: rgba(255, 255, 255, .72);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #c8d5dc;
+    }
+
+    body {
+      min-height: 100svh;
+      min-height: 100dvh;
+      position: relative;
+      isolation: isolate;
+      opacity: 0;
+      animation: page-arrive 1.25s ease-out forwards;
+    }
+
+    .garden {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background-image: url("./front_desktop.png");
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-size: cover;
+      transform: scale(1.012);
+      animation: garden-settle 2.2s ease-out both;
+    }
+
+    /* A very light veil keeps the text legible while preserving the painting. */
+    .veil {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(228, 237, 239, .08), transparent 56%),
+        linear-gradient(0deg, rgba(222, 231, 234, .13), transparent 42%);
+    }
+
+    .content {
+      position: relative;
+      min-height: 100svh;
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 22px max(30px, env(safe-area-inset-bottom));
+    }
+
+    .enter-button {
+      position: absolute;
+      left: 50%;
+      top: 49%;
+      transform: translate(-50%, -50%);
+      width: 66px;
+      height: 66px;
+      border: 1px solid rgba(255, 255, 255, .66);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .70);
+      box-shadow:
+        0 5px 22px rgba(88, 112, 128, .12),
+        inset 0 1px 5px rgba(255, 255, 255, .72);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      outline: none;
+      padding: 0;
+      transition: transform .35s ease, background .35s ease, box-shadow .35s ease;
+      touch-action: manipulation;
+    }
+
+    .enter-button:hover {
+      transform: translate(-50%, -50%) scale(1.055);
+      background: rgba(255, 255, 255, .82);
+      box-shadow: 0 7px 26px rgba(88, 112, 128, .19), 0 0 20px rgba(255,255,255,.35);
+    }
+
+    .enter-button:active,
+    .enter-button.is-active {
+      transform: translate(-50%, -50%) scale(1.12);
+      background: rgba(255, 255, 255, .9);
+      box-shadow: 0 0 27px rgba(255,255,255,.62);
+    }
+
+    .star {
+      width: 23px;
+      height: 23px;
+      fill: var(--mist-blue);
+      opacity: .88;
+      transition: filter .35s ease, opacity .35s ease, transform .35s ease;
+    }
+
+    .enter-button:hover .star,
+    .enter-button:active .star,
+    .enter-button.is-active .star {
+      opacity: 1;
+      filter: drop-shadow(0 0 5px rgba(119, 141, 155, .65));
+      transform: rotate(12deg) scale(1.08);
+    }
+
+    .title {
+      position: absolute;
+      left: 50%;
+      top: 66%;
+      width: max-content;
+      max-width: calc(100vw - 28px);
+      transform: translateX(-50%);
+      margin: 0;
+      color: rgba(255, 255, 255, .94);
+      font-family: "Great Vibes", "Segoe Script", cursive;
+      font-size: clamp(31px, 4.1vw, 43px);
+      font-weight: 400;
+      line-height: 1.25;
+      letter-spacing: .015em;
+      text-align: center;
+      text-shadow: 0 1px 10px rgba(88, 111, 126, .24);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .truth {
+      position: absolute;
+      left: 50%;
+      bottom: max(25px, calc(env(safe-area-inset-bottom) + 15px));
+      transform: translateX(-50%);
+      margin: 0;
+      color: rgba(255, 255, 255, .88);
+      font-family: "Noto Serif SC", "Songti SC", serif;
+      font-size: 11px;
+      font-weight: 300;
+      letter-spacing: .22em;
+      white-space: nowrap;
+      text-shadow: 0 1px 7px rgba(83, 106, 121, .25);
+      pointer-events: none;
+    }
+
+    .cloud {
+      position: fixed;
+      z-index: 5;
+      width: min(48vw, 390px);
+      height: auto;
+      left: -55%;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: 0;
+      pointer-events: none;
+      object-fit: contain;
+      -webkit-user-drag: none;
+    }
+
+    body.leaving .cloud {
+      animation: cloud-drift 1.15s cubic-bezier(.2,.7,.25,1) forwards;
+    }
+
+    body.leaving .content {
+      animation: content-fade .72s ease forwards;
+    }
+
+    body.leaving .garden,
+    body.leaving .veil {
+      animation: background-fade 1.25s ease forwards;
+    }
+
+    @keyframes page-arrive {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes garden-settle {
+      from { transform: scale(1.035); }
+      to { transform: scale(1.012); }
+    }
+
+    @keyframes cloud-drift {
+      0% { left: -55%; opacity: 0; transform: translateY(-50%) scale(.94); }
+      18% { opacity: .96; }
+      78% { left: 28%; opacity: 1; transform: translateY(-50%) scale(1); }
+      100% { left: 42%; opacity: 0; transform: translateY(-50%) scale(1.025); }
+    }
+
+    @keyframes content-fade {
+      to { opacity: 0; }
+    }
+
+    @keyframes background-fade {
+      to { opacity: .45; }
+    }
+
+    @media (max-width: 700px) {
+      .garden {
+        background-image: url("./front_android.png");
+        background-position: center center;
+      }
+
+      .content {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .enter-button {
+        top: 47%;
+        width: 62px;
+        height: 62px;
+      }
+
+      .title {
+        top: 64%;
+        font-size: clamp(29px, 8vw, 36px);
+      }
+
+      .truth {
+        bottom: max(27px, calc(env(safe-area-inset-bottom) + 16px));
+        font-size: 10px;
+        letter-spacing: .2em;
+      }
+
+      .cloud {
+        width: min(72vw, 330px);
+      }
+
+      @keyframes cloud-drift {
+        0% { left: -78%; opacity: 0; transform: translateY(-50%) scale(.94); }
+        18% { opacity: .96; }
+        78% { left: 18%; opacity: 1; transform: translateY(-50%) scale(1); }
+        100% { left: 34%; opacity: 0; transform: translateY(-50%) scale(1.025); }
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="garden" aria-hidden="true"></div>
+  <div class="veil" aria-hidden="true"></div>
+
+  <main class="content">
+    <button class="enter-button" id="enterButton" type="button" aria-label="进入">
+      <svg class="star" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 1.8c1.35 5.1 3.1 6.85 8.2 8.2-5.1 1.35-6.85 3.1-8.2 8.2-1.35-5.1-3.1-6.85-8.2-8.2 5.1-1.35 6.85-3.1 8.2-8.2Z"/>
+        <circle cx="19.5" cy="4.5" r="1.05"/>
+        <circle cx="4.1" cy="18.9" r=".75"/>
+      </svg>
+    </button>
+
+    <h1 class="title">my one and only lil tree</h1>
+    <p class="truth">最毋庸置疑的真实</p>
+  </main>
+
+  <img class="cloud" id="cloud" src="./front_cloud.png" alt="" draggable="false">
+
+  <script>
+    (() => {
+      const MAIN_PAGE = "./xiaoshu_6_6.html";
+      const button = document.getElementById("enterButton");
+      let isLeaving = false;
+
+      button.addEventListener("click", () => {
+        if (isLeaving) return;
+        isLeaving = true;
+        button.classList.add("is-active");
+        document.body.classList.add("leaving");
+
+        // Let the cloud drift finish before opening the existing chat page.
+        window.setTimeout(() => {
+          window.location.href = MAIN_PAGE;
+        }, 1250);
+      });
+    })();
+  </script>
+</body>
+</html>
